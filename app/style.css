@@ -124,8 +124,50 @@ a.btn { text-align: center; }
 .panel > * + * { margin-top: 16px; }
 .panel p { color: var(--muted); }
 .panel p a:not(.btn) { color: var(--blue); }
-.panel .btn { display: block; text-align: center; }
+.panel .btn { display: block; width: 100%; text-align: center; }
 .panel .error { color: #a3213f; font-size: 14px; }
+
+/* 設定と管理者画面 */
+.page-head { padding-bottom: 28px; }
+.crumb { padding-top: 32px; font-size: 14px; }
+.crumb a, .rows a { color: var(--blue); font-weight: 600; }
+.crumb + .page-head { padding-top: 20px; }
+.panel + .panel, .panel + .danger, .error + .panel, .saved + .panel, .state + .panel, .note + .panel { margin-top: 20px; }
+.panel h2 { font-size: 1.2rem; }
+.section-title { margin: 52px 0 14px; font-size: 1.3rem; }
+.saved { max-width: 560px; padding: 12px 18px; border-radius: 12px; background: #e8f6ef; color: var(--ok); font-size: 14px; font-weight: 600; }
+.note, .empty { max-width: 760px; margin-top: 16px; color: var(--muted); font-size: 14px; }
+.state { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.stack { display: grid; gap: 16px; }
+.inline { display: flex; align-items: end; gap: 10px; max-width: 560px; margin-bottom: 16px; }
+.inline label { flex: 1; min-width: 0; }
+label { font-size: 14px; font-weight: 600; }
+label small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+main input:not([type=hidden], [type=file]), main select { display: block; width: 100%; min-height: 48px; margin-top: 6px; padding: 10px 14px; border: 1px solid #8a8a8a; border-radius: 12px; background: #fff; color: var(--text); font: 400 16px var(--sans); }
+.facts dt { color: var(--muted); font-size: 12px; }
+.facts dd { font-weight: 600; }
+.facts dd + dt { margin-top: 10px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.card { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow); color: var(--muted); font-size: 12px; }
+.stat-value { color: var(--text); font-size: 30px; font-weight: 800; line-height: 1.5; letter-spacing: -.04em; }
+.rows { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow); list-style: none; }
+.rows li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 16px 24px; }
+.rows li + li { border-top: 1px solid var(--line); }
+.rows .grow { flex: 1 1 240px; min-width: 0; }
+.rows small { display: block; color: var(--muted); font-size: 12px; }
+.pill { padding: 3px 12px; border-radius: 999px; background: #f1f1f1; color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.pill.ok { background: #e8f6ef; color: var(--ok); }
+.pill.warn { background: #fdf3e0; color: var(--warn); }
+.pill.role { background: var(--blue-soft); color: var(--blue); }
+.btn-small { min-height: 36px; padding: 5px 16px; font-size: 13px; }
+.btn-danger { background: #a3213f; border-color: transparent; color: #fff; }
+.btn-danger:hover:not(:disabled) { background: #7f1830; border-color: transparent; }
+code { padding: 2px 6px; border-radius: 6px; background: #f1f1f1; font-family: var(--mono); font-size: .92em; }
+code.invite { display: inline-block; padding: 10px 16px; color: var(--text); font-size: clamp(17px, 5.2vw, 26px); letter-spacing: .04em; user-select: all; }
+.danger { max-width: 560px; color: var(--muted); font-size: 14px; }
+.danger summary { cursor: pointer; }
+.danger p { margin: 12px 0 16px; }
 
 /* 結果 */
 #result { padding-top: 16px; }
@@ -188,6 +230,7 @@ textarea { width: 100%; margin-top: 8px; padding: 13px 14px; border: 1px solid v
   .site-switch summary { padding: 9px; }
   .site-switch summary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .footer-grid { grid-template-columns: 1fr 1fr; }
+  .stats { grid-template-columns: 1fr 1fr; }
   .footer-grid > :first-child { grid-column: 1 / -1; }
   .wrap { width: calc(100% - 32px); }
   .intro { padding: 44px 0 32px; }
@@ -204,6 +247,8 @@ textarea { width: 100%; margin-top: 8px; padding: 13px 14px; border: 1px solid v
   .nav nav > a.cta { margin-left: 2px; }
   .nav .brand b span { display: none; }
   .panel { padding: 24px 20px; }
+  .inline { flex-direction: column; align-items: stretch; }
+  .rows li { padding: 16px 18px; }
 }
 @media (max-width: 480px) {
   .sample-buttons .btn, .export-buttons .btn { width: 100%; }

@@ -1,10 +1,10 @@
 {
   "name": "vocal-check",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "engines": { "node": ">=22" },
+  "engines": { "node": ">=22.13" },
   "scripts": {
-    "start": "node index.js",
-    "test": "node --test"
+    "start": "node --disable-warning=ExperimentalWarning index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test"
   }
 }

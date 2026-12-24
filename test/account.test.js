@@ -15,11 +15,16 @@ test('ログインしていない人には、チェック画面も解析プロ�
   for (const p of ['/app.js', '/analysis.js', '/app.js?v=1']) { const r = await c(p); assert.equal(r.status, 403, p); assert.doesNotMatch(r.text, /decodeAudioData|THRESHOLDS/); }
   for (const p of ['/app/index.html', '/app/app.js', '/server/app.js', '/index.js', '/.env', '/package.json', '/..%2f.env', '/%2e%2e/.env']) assert.equal((await c(p)).status, 404, p);
   for (const p of ['/style.css', '/site.js']) assert.equal((await c(p)).status, 200, p);
-  assert.equal((await c('/', { method: 'POST' })).status, 405);
+  assert.equal((await c('/', { method: 'PUT' })).status, 405);
+  for (const p of ['/account', '/account/delete']) assert.equal((await c(p)).loc, '/login', p);
+  for (const p of ['/admin', '/admin/invites', '/admin/users/1']) assert.equal((await c(p)).status, 404, p);
 });
 
 test('ログインすると使え、ログアウトすると使えなくなる', async (t) => {
-  const s = await start(t), c = s.client(), r = await c.login();
+  const s = await start(t), c = s.client();
+  assert.equal((await c.login()).status, 403, '登録していない人はログインできない'); assert.equal(s.db.prepare('SELECT COUNT(*) n FROM users').get().n, 0);
+  assert.equal((await c.register()).status, 303); assert.equal((await c('/logout', { form: {} })).loc, '/');
+  const r = await c.login();
   assert.equal(r.status, 303); assert.equal(r.loc, '/');
   const page = await c('/');
   assert.match(page.text, /id="drop"/); assert.match(page.text, /ログアウト/); assert.equal(page.headers.get('cache-control'), 'no-store');
@@ -34,16 +39,19 @@ test('ログインすると使え、ログアウトすると使えなくなる',
   assert.doesNotMatch((await c('/')).text, /id="drop"/);
 });
 
-test('利用者番号だけを求め、Cookieにも利用者の情報を入れない', async (t) => {
+test('利用者番号だけを求め、Cookieには利用者の情報を入れない', async (t) => {
   const s = await start(t), c = s.client();
   assert.equal(new URL((await c('/auth/start')).loc).searchParams.get('scope'), 'openid');
-  const r = await c.login();
+  s.idp.extra = { email: 'a@vocalink.example', name: 'なまえ' };
+  const r = await c.register();
   assert.match(r.headers.getSetCookie().join('\n'), /vc=.*HttpOnly; SameSite=Lax/);
-  assert.deepEqual(Object.keys(JSON.parse(Buffer.from(c.jar.get('vc').split('.')[0], 'base64url'))), ['exp']);
+  assert.match(c.jar.get('vc'), /^[\w-]{43}$/);
+  const saved = JSON.stringify(['users', 'sessions'].map((x) => s.db.prepare(`SELECT * FROM ${x}`).all()));
+  assert.match(saved, /user-1/); assert.doesNotMatch(saved, /@vocalink|なまえ/); assert.ok(!saved.includes(c.jar.get('vc')), 'Cookieの値そのものは保存しない');
 });
 
 test('不正なログインの戻りと、作り替えたCookieを拒否する', async (t) => {
-  const s = await start(t), a = s.client(), b = s.client();
+  const s = await start(t), a = s.client(), b = s.client(); await a.register();
   assert.equal((await b(s.idp.approve((await a('/auth/start')).loc))).status, 400, '別のブラウザーでは完了できない');
   const used = s.idp.approve((await a('/auth/start')).loc);
   assert.equal((await a(used)).status, 303); assert.equal((await a(used)).status, 400, '使い回しできない');
@@ -53,13 +61,16 @@ test('不正なログインの戻りと、作り替えたCookieを拒否する',
     s.idp.extra = extra; const y = s.client();
     assert.equal((await y.login()).status, 502, JSON.stringify(extra)); assert.doesNotMatch((await y('/')).text, /id="drop"/);
   }
-  const body = (o) => Buffer.from(JSON.stringify(o)).toString('base64url'), sig = a.jar.get('vc').split('.')[1];
   const z = s.client(); await z('/auth/start');
-  for (const v of [`${body({ exp: 9e15 })}.${sig}`, `${body({ exp: 9e15 })}.`, 'x', '..', z.jar.get('vc-login')]) { z.jar.set('vc', v); assert.doesNotMatch((await z('/')).text, /id="drop"/, v); }
+  for (const v of ['x', '..', '%00', z.jar.get('vc-login'), s.db.prepare('SELECT id FROM sessions').get().id]) { z.jar.set('vc', v); assert.doesNotMatch((await z('/')).text, /id="drop"/, v); }
+  // ログイン途中のCookieを書き換えて、登録の手続きを飛ばせない
+  const q = s.client(), url = (await q('/auth/start')).loc, [body, sig] = q.jar.get('vc-login').split('.');
+  const forged = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(body, 'base64url')), register: { invite: null } })).toString('base64url');
+  q.jar.set('vc-login', `${forged}.${sig}`); assert.equal((await q(s.idp.approve(url))).status, 400);
 });
 
 test('7日でログインが切れる', async (t) => {
-  const s = await start(t), c = s.client(); await c.login();
+  const s = await start(t), c = s.client(); await c.register();
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 7 * 864e5 + 1000 });
   assert.doesNotMatch((await c('/')).text, /id="drop"/);
 });
@@ -80,4 +91,61 @@ test('設定前は準備中の画面だけを出し、本番のCookieは保護�
   const srv2 = http.createServer(createApp({ publicUrl: 'https://check.example', oidc: { authorizeUrl: () => 'https://a.example/' }, secret: 's' })), b2 = `http://127.0.0.1:${await listen(srv2)}`;
   t.after(() => { srv2.closeAllConnections(); srv2.close(); });
   assert.match((await fetch(`${b2}/auth/start`, { redirect: 'manual' })).headers.get('set-cookie'), /^__Host-vc-login=.*; Secure$/);
+});
+
+test('設定ページで、ほかの端末からのログアウトと退会ができる', async (t) => {
+  const s = await start(t), a = s.client(), b = s.client(); await a.register(); await b.login();
+  assert.match((await a('/account')).text, /user-1/); assert.match((await a('/account')).text, /1件のログインが残っています/);
+  assert.equal((await a('/account/logout-others', { method: 'POST', headers: { origin: 'https://evil.example' } })).status, 403);
+  assert.match((await a('/account/logout-others', { form: {} })).text, /ログアウトしました/);
+  assert.equal((await b('/account')).loc, '/login'); assert.equal((await a('/account')).status, 200);
+  assert.equal((await a('/account/delete', { form: { confirm: 'x' } })).status, 400);
+  assert.match((await a('/account/delete', { form: { confirm: '退会' } })).text, /退会しました/);
+  for (const x of ['users', 'sessions']) assert.equal(s.db.prepare(`SELECT COUNT(*) n FROM ${x}`).get().n, 0, x);
+  assert.equal((await a('/account')).loc, '/login');
+});
+
+test('管理者画面は管理者だけが使え、利用停止はすぐに効く', async (t) => {
+  const s = await start(t, { admins: ['boss'] }), boss = s.client(), taro = s.client();
+  assert.equal((await boss.loginAs('boss')).status, 303, '管理者は登録の手続きなしで入れる'); await taro.register('taro');
+  assert.doesNotMatch((await taro('/')).text, /href="\/admin"/); assert.match((await boss('/')).text, /href="\/admin"/);
+  const id = s.db.prepare("SELECT id FROM users WHERE vocalink_id = 'taro'").get().id, me = s.db.prepare("SELECT id FROM users WHERE vocalink_id = 'boss'").get().id;
+  for (const p of ['/admin', '/admin/invites', `/admin/users/${me}`]) assert.equal((await taro(p)).status, 404, p);
+  for (const [p, form] of [['/admin/registration', { mode: 'invite' }], ['/admin/invites', { uses: 1, days: 7 }], [`/admin/users/${me}/memo`, { memo: 'x' }], [`/admin/users/${me}/suspend`, { suspended: 1 }], [`/admin/users/${me}/delete`, { confirm: '削除' }]]) assert.equal((await taro(p, { form })).status, 404, p);
+  assert.equal(s.db.prepare('SELECT COUNT(*) n FROM users').get().n, 2);
+  assert.match((await boss('/admin')).text, /2人/);
+  await boss(`/admin/users/${id}/memo`, { form: { memo: '<b>歌い手</b>' } });
+  const found = (await boss('/admin?q=' + encodeURIComponent('歌い手'))).text; assert.match(found, /&#60;b&#62;歌い手/); assert.doesNotMatch(found, /<b>歌い手|>boss</);
+  assert.equal((await boss(`/admin/users/${id}/suspend`, { form: { suspended: '1' } })).status, 303);
+  assert.equal((await taro('/account')).loc, '/login', 'すぐにログアウトする');
+  assert.match((await taro.loginAs('taro')).text, /利用を停止/); assert.match((await taro.register('taro')).text, /利用を停止/, '登録し直しても使えない');
+  await boss(`/admin/users/${id}/suspend`, { form: { suspended: '0' } }); assert.equal((await taro.loginAs('taro')).status, 303);
+  // 管理者どうしは締め出せない
+  for (const [p, form] of [['suspend', { suspended: '1' }], ['delete', { confirm: '削除' }]]) assert.equal((await boss(`/admin/users/${me}/${p}`, { form })).status, 403, p);
+  assert.equal((await boss('/account/delete', { form: { confirm: '退会' } })).status, 403);
+  assert.equal((await boss(`/admin/users/${id}/delete`, { form: { confirm: 'x' } })).status, 400);
+  assert.equal((await boss(`/admin/users/${id}/delete`, { form: { confirm: '削除' } })).loc, '/admin'); assert.equal((await taro('/account')).loc, '/login');
+  assert.equal((await boss(`/admin/users/${id}`)).status, 404);
+});
+
+test('招待制に切り替えると、使えるコードを持つ人だけが登録できる', async (t) => {
+  const s = await start(t, { admins: ['boss'] }), boss = s.client(); await boss.loginAs('boss');
+  await boss('/admin/registration', { form: { mode: 'invite' } });
+  assert.match((await s.client()('/register')).text, /招待コード/);
+  assert.equal((await s.client().register('a')).status, 403); assert.equal((await s.client().register('a', { invite: 'VC-XXXX-XXXX-XXXX' })).status, 403);
+  const made = (await boss('/admin/invites', { form: { uses: 1, days: 7, memo: '友人' } })).text, code = /VC-[\w-]{14}/.exec(made)[0];
+  assert.doesNotMatch((await boss('/admin/invites')).text, new RegExp(code), 'コードは1回だけ表示する');
+  assert.equal((await s.client().register('a', { invite: code.toLowerCase().replaceAll('-', ' ') })).status, 303);
+  assert.equal((await s.client().register('b', { invite: code })).status, 403, '使い切ったコード');
+  assert.equal((await s.client().loginAs('a')).status, 303, '登録済みの人はコード不要');
+  const next = /VC-[\w-]{14}/.exec((await boss('/admin/invites', { form: { uses: 5, days: 30 } })).text)[0];
+  await boss(`/admin/invites/${s.db.prepare('SELECT MAX(id) id FROM invites').get().id}/stop`, { form: {} });
+  assert.equal((await s.client().register('b', { invite: next })).status, 403, '止めたコード');
+  assert.equal((await boss('/admin/invites', { form: { uses: 999, days: 7 } })).status, 400);
+  await boss('/admin/registration', { form: { mode: 'open' } }); assert.equal((await s.client().register('b')).status, 303);
+});
+
+test('大きすぎる送信を受け取らない', async (t) => {
+  const s = await start(t), c = s.client(); await c.register();
+  assert.equal((await c('/account/delete', { form: { confirm: 'x'.repeat(30000) } })).status, 413);
 });
