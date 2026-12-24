@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 通信をブラウザ側でも禁止する -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self'; connect-src 'none'; img-src data:; media-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; form-action 'self'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>歌唱データチェック（デモ版）｜VOCALINK VOCAL CHECK</title>
+<meta name="description" content="MIX師へ送る前に、録音の音割れ、音量不足、無音、ノイズをブラウザだけで確認できます。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="analysis.js" defer></script>
+<script src="app.js" defer></script>
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">本文へ移動</a>
+
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow g1" aria-hidden="true"></div>
+<div class="bg-glow g2" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="/" aria-label="VOCALINK VOCAL CHECK トップへ"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="#2457d6" stroke-width="1.5"/><path d="M11 13l6 14 6-14" fill="none" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 13v14h5" fill="none" stroke="#2457d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b><span>VOCALINK</span> VOCAL CHECK</b></a>
+    <nav aria-label="メニュー">
+      <details class="site-switch">
+        <summary><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM10 10h4v4h-4z" fill="currentColor"/></svg><span>サービスサイト</span></summary>
+        <ul>
+          <li><a href="https://www.vocalink-team.com/">VOCALINK-TEAM<small>公式サイト</small></a></li>
+          <li><a href="https://siteguard.vocalink-team.com/">SiteGuard<small>Webサイトの診断</small></a></li>
+          <li><a href="/" aria-current="true">VOCAL CHECK<small>歌唱データの確認</small></a></li>
+        </ul>
+      </details>
+      <!-- account -->
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="intro">
+    <p class="kicker"><b>VOCAL DATA CHECK</b> // デモ版</p>
+    <h1>録音の問題を、<br><span>送る前に。</span></h1>
+    <p class="lead">MIX師へ歌唱データを送る前に、音割れ、音量不足、無音、ノイズを自分で確認できます。</p>
+  </section>
+
+  <noscript><p class="error">このツールを使うには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
+
+  <section id="drop" class="drop" role="group" aria-labelledby="drop-title" aria-describedby="drop-formats drop-privacy">
+    <h2 id="drop-title">ここに音声ファイルをドロップ</h2>
+    <button type="button" id="pick" class="btn btn-main" aria-describedby="drop-formats">ファイルを選ぶ</button>
+    <input type="file" id="file" hidden accept=".wav,.mp3,.m4a,.ogg,.flac,audio/wav,audio/mpeg,audio/mp4,audio/ogg,audio/flac">
+    <p id="drop-formats" class="formats">WAV / MP3 / M4A / OGG / FLAC（300MBまで）</p>
+    <p id="drop-privacy" class="privacy"><strong>音声ファイルはサーバーへ送信されません。</strong>解析はすべて、お使いのブラウザの中だけで行います。</p>
+  </section>
+
+  <section class="samples" aria-labelledby="samples-title">
+    <h2 id="samples-title">サンプルで試す</h2>
+    <p>音声ファイルがなくても、合成音声で結果の見え方を確認できます。</p>
+    <div class="sample-buttons">
+      <button type="button" class="btn" data-sample="normal">正常な録音</button>
+      <button type="button" class="btn" data-sample="clipped">音割れしている録音</button>
+      <button type="button" class="btn" data-sample="noisy">ノイズと無音が多い録音</button>
+    </div>
+  </section>
+
+  <p id="status" class="status" role="status"></p>
+  <div id="error" class="error" role="alert" hidden></div>
+
+  <div id="result" hidden>
+    <section id="verdict" class="verdict" aria-labelledby="verdict-title">
+      <h2 id="verdict-title" tabindex="-1"><span class="verdict-label">総合判定</span> <span id="verdict-text" class="verdict-text"></span></h2>
+      <div class="verdict-body">
+        <p id="verdict-summary"></p>
+        <p id="verdict-counts" class="counts"></p>
+      </div>
+    </section>
+    <p class="disclaimer">判定は目安です。MIX師や依頼先の指定がある場合はそちらを優先してください。</p>
+
+    <section aria-labelledby="wave-title">
+      <h2 id="wave-title">波形</h2>
+      <div class="wave-card">
+        <canvas id="wave" role="img"></canvas>
+        <p class="wave-axis" aria-hidden="true"><span>0:00.0</span><span id="wave-end"></span></p>
+        <p id="wave-note"></p>
+      </div>
+    </section>
+
+    <section aria-labelledby="checks-title">
+      <h2 id="checks-title">項目ごとの結果</h2>
+      <ul id="checks" class="checks"></ul>
+    </section>
+
+    <section aria-labelledby="info-title">
+      <h2 id="info-title">ファイル情報</h2>
+      <dl id="info" class="info"></dl>
+    </section>
+
+    <section aria-labelledby="export-title">
+      <h2 id="export-title">結果を保存</h2>
+      <div class="export-buttons">
+        <button type="button" id="copy" class="btn btn-main">結果をコピー</button>
+        <button type="button" id="download" class="btn">JSONをダウンロード</button>
+      </div>
+      <p id="export-status" class="status" role="status"></p>
+      <div id="copy-manual" hidden>
+        <label for="copy-text">自動でコピーできませんでした。次の文章を選択してコピーしてください。</label>
+        <textarea id="copy-text" rows="10" readonly></textarea>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="/" aria-label="VOCALINK VOCAL CHECK トップへ"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="#2457d6" stroke-width="1.5"/><path d="M11 13l6 14 6-14" fill="none" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 13v14h5" fill="none" stroke="#2457d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b><span>VOCALINK</span> VOCAL CHECK</b></a>
+        <p class="footer-note">運営：VOCALINK-TEAM</p>
+        <p class="footer-note">このツールはデモ版です。音程やリズムなど、歌の上手さは判定しません。</p>
+      </div>
+      <div>
+        <h2>VOCALINK-TEAM</h2>
+        <ul><li><a href="https://www.vocalink-team.com/">公式サイト</a></li><li><a href="https://www.vocalink-team.com/account.html">VOCALINK ACCOUNT</a></li></ul>
+      </div>
+      <div>
+        <h2>お問い合わせ</h2>
+        <ul><li><a href="https://www.vocalink-team.com/request.html">お問い合わせ</a></li><li><a href="https://www.vocalink-team.com/terms.html">公式サイトの利用規約</a></li><li><a href="https://www.vocalink-team.com/privacy.html">公式サイトのプライバシーポリシー</a></li></ul>
+      </div>
+    </div>
+    <div class="footer-bottom">© VOCALINK-TEAM</div>
+  </div>
+</footer>
+</body>
+</html>

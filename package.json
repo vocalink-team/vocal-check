@@ -1,0 +1,10 @@
+{
+  "name": "vocal-check",
+  "version": "0.2.0",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test"
+  }
+}
