@@ -1,23 +1,14 @@
-/* 公式サイトに合わせた飾り：ヘッダー、スマートフォンのメニュー、背景の点と線 */
+/* ヘッダーのサービス切り替えと、背景の点と線の飾り */
 (function () {
   'use strict';
 
-  const header = document.querySelector('.site-header');
-  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 24);
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-
-  const menuBtn = document.querySelector('.menu-btn');
-  const setOpen = (open) => {
-    document.body.classList.toggle('menu-open', open);
-    menuBtn.setAttribute('aria-expanded', String(open));
-  };
-  menuBtn.addEventListener('click', () => setOpen(!document.body.classList.contains('menu-open')));
-  document.querySelectorAll('.nav-links a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
-  window.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !document.body.classList.contains('menu-open')) return;
-    setOpen(false);
-    menuBtn.focus();
+  // サービスの切り替えは、外側を押すかEscキーで閉じる
+  const menu = document.querySelector('.site-switch');
+  document.addEventListener('click', (e) => { if (!menu.contains(e.target)) menu.open = false; });
+  menu.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !menu.open) return;
+    menu.open = false;
+    menu.querySelector('summary').focus();
   });
 
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

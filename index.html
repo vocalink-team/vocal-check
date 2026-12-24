@@ -27,11 +27,15 @@
 <header class="site-header">
   <div class="wrap nav">
     <a class="brand" href="./" aria-label="VOCALINK VOCAL CHECK トップへ"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="#2457d6" stroke-width="1.5"/><path d="M11 13l6 14 6-14" fill="none" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 13v14h5" fill="none" stroke="#2457d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b><span>VOCALINK</span> VOCAL CHECK</b></a>
-    <button class="menu-btn" type="button" aria-label="メニュー" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
-    <nav class="nav-links" id="navLinks" aria-label="VOCALINKのサービス">
-      <a href="./" aria-current="page">VOCAL CHECK</a>
-      <a href="https://siteguard.vocalink-team.com/">SiteGuard</a>
-      <a href="https://www.vocalink-team.com/">VOCALINK-TEAM 公式サイト</a>
+    <nav aria-label="メニュー">
+      <details class="site-switch">
+        <summary><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM10 10h4v4h-4z" fill="currentColor"/></svg><span>サービスサイト</span></summary>
+        <ul>
+          <li><a href="https://www.vocalink-team.com/">VOCALINK-TEAM<small>公式サイト</small></a></li>
+          <li><a href="https://siteguard.vocalink-team.com/">SiteGuard<small>Webサイトの診断</small></a></li>
+          <li><a href="./" aria-current="true">VOCAL CHECK<small>歌唱データの確認</small></a></li>
+        </ul>
+      </details>
     </nav>
   </div>
 </header>
@@ -118,12 +122,16 @@
         <p class="footer-note">運営：VOCALINK-TEAM</p>
         <p class="footer-note">このツールはデモ版です。音程やリズムなど、歌の上手さは判定しません。</p>
       </div>
-      <ul>
-        <li><a href="https://www.vocalink-team.com/terms.html">利用規約</a></li>
-        <li><a href="https://www.vocalink-team.com/privacy.html">プライバシーポリシー</a></li>
-        <li><a href="https://www.vocalink-team.com/request.html">お問い合わせ</a></li>
-      </ul>
+      <div>
+        <h2>VOCALINK-TEAM</h2>
+        <ul><li><a href="https://www.vocalink-team.com/">公式サイト</a></li><li><a href="https://www.vocalink-team.com/account.html">VOCALINK ACCOUNT</a></li></ul>
+      </div>
+      <div>
+        <h2>お問い合わせ</h2>
+        <ul><li><a href="https://www.vocalink-team.com/request.html">お問い合わせ</a></li><li><a href="https://www.vocalink-team.com/terms.html">公式サイトの利用規約</a></li><li><a href="https://www.vocalink-team.com/privacy.html">公式サイトのプライバシーポリシー</a></li></ul>
+      </div>
     </div>
+    <div class="footer-bottom">© VOCALINK-TEAM</div>
   </div>
 </footer>
 </body>
