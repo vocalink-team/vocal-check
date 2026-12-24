@@ -193,7 +193,7 @@
     head.append(badge, el('h3', '', check.label), el('p', 'value', check.value));
     if (check.scale) head.append(renderScale(check.scale));
 
-    const body = el('div');
+    const body = el('div', 'check-body');
     body.append(el('p', '', check.reason));
     if (check.fix) {
       const fix = el('p', 'fix');
@@ -230,10 +230,10 @@
     const { min, max, clipped } = waveform, n = min.length;
     const y = (v) => middle - Math.max(-1, Math.min(1, v)) * half;
 
-    g.fillStyle = '#2b2e3f';
+    g.fillStyle = '#d5d9e4';
     for (const v of [1, 0, -1]) g.fillRect(0, y(v), width, 1); // 上限・中心・下限
     const marks = [];
-    g.fillStyle = '#06b6d4';
+    g.fillStyle = '#2457d6';
     for (let x = 0; x < width; x++) {
       const from = Math.floor((x * n) / width), to = Math.max(from + 1, Math.floor(((x + 1) * n) / width));
       let lo = Infinity, hi = -Infinity, clip = false;
@@ -244,7 +244,7 @@
       if (clip) marks.push(x);
       g.fillRect(x, y(hi), 1, Math.max(1, y(lo) - y(hi)));
     }
-    g.fillStyle = '#ff4d5e';
+    g.fillStyle = '#d93a3a';
     let lastTriangle = -Infinity;
     for (const x of marks) {
       g.fillRect(x, y(1), 1, 6);

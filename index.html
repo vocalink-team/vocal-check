@@ -6,25 +6,43 @@
 <!-- 通信をブラウザ側でも禁止する -->
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' file:; connect-src 'none'; img-src data:; media-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
 <title>歌唱データチェック（デモ版）｜VOCALINK-TEAM</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script src="analysis.js" defer></script>
 <script src="app.js" defer></script>
+<script src="site.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">本文へ移動</a>
 
-<header class="top wrap">
-  <p class="brand">VOCALINK-TEAM</p>
-  <p class="demo-tag">デモ版</p>
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow g1" aria-hidden="true"></div>
+<div class="bg-glow g2" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="https://www.vocalink-team.com/" aria-label="VOCALINK-TEAM 公式サイトのトップへ"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="#2457d6" stroke-width="1.5"/><path d="M11 13l6 14 6-14" fill="none" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 13v14h5" fill="none" stroke="#2457d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>VOCALINK<span>-TEAM</span></b></a>
+    <button class="menu-btn" type="button" aria-label="メニュー" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    <nav class="nav-links" id="navLinks" aria-label="公式サイトのナビゲーション">
+      <a href="https://www.vocalink-team.com/index.html#service">事業・サービス紹介</a>
+      <a href="https://www.vocalink-team.com/pricing.html">料金一覧</a>
+      <a href="https://www.vocalink-team.com/recruit.html">求人一覧</a>
+      <a href="https://www.vocalink-team.com/company.html">運営情報</a>
+      <a href="https://www.vocalink-team.com/index.html#news">お知らせ</a>
+      <a class="nav-cta" href="https://www.vocalink-team.com/request.html">お問い合わせ</a>
+    </nav>
+  </div>
 </header>
 
 <main id="main" class="wrap">
   <section class="intro">
-    <h1>歌唱データチェック</h1>
-    <p>MIX師へ送る前に、録音の音割れ、音量不足、無音、ノイズを確認できます。</p>
+    <p class="kicker"><b>VOCAL CHECK</b> // デモ版</p>
+    <h1>歌唱データ<span>チェック</span></h1>
+    <p class="lead">MIX師へ送る前に、録音の音割れ、音量不足、無音、ノイズを確認できます。</p>
   </section>
 
   <noscript><p class="error">このツールを使うには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
@@ -62,9 +80,11 @@
 
     <section aria-labelledby="wave-title">
       <h2 id="wave-title">波形</h2>
-      <canvas id="wave" role="img"></canvas>
-      <p class="wave-axis" aria-hidden="true"><span>0:00.0</span><span id="wave-end"></span></p>
-      <p id="wave-note"></p>
+      <div class="wave-card">
+        <canvas id="wave" role="img"></canvas>
+        <p class="wave-axis" aria-hidden="true"><span>0:00.0</span><span id="wave-end"></span></p>
+        <p id="wave-note"></p>
+      </div>
     </section>
 
     <section aria-labelledby="checks-title">
@@ -92,8 +112,24 @@
   </div>
 </main>
 
-<footer class="wrap">
-  <p>VOCALINK-TEAM 歌唱データチェック（デモ版）。音程やリズムなど、歌の上手さは判定しません。</p>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="https://www.vocalink-team.com/" aria-label="VOCALINK-TEAM 公式サイトのトップへ"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="#2457d6" stroke-width="1.5"/><path d="M11 13l6 14 6-14" fill="none" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 13v14h5" fill="none" stroke="#2457d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>VOCALINK<span>-TEAM</span></b></a>
+        <p class="footer-note">運営：VOCALINK-TEAM</p>
+        <p class="footer-note">このツールはデモ版です。音程やリズムなど、歌の上手さは判定しません。</p>
+      </div>
+      <div>
+        <h2>規約・ポリシー</h2>
+        <ul><li><a href="https://www.vocalink-team.com/terms.html">利用規約</a></li><li><a href="https://www.vocalink-team.com/privacy.html">プライバシーポリシー</a></li><li><a href="https://www.vocalink-team.com/commercial-law.html">特定商取引法に基づく表記</a></li></ul>
+      </div>
+      <div>
+        <h2>お問い合わせ</h2>
+        <ul><li><a href="https://www.vocalink-team.com/request.html">お問い合わせ</a></li><li><a href="https://www.vocalink-team.com/pricing.html">料金一覧</a></li></ul>
+      </div>
+    </div>
+  </div>
 </footer>
 </body>
 </html>
