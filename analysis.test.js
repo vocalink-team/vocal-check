@@ -194,4 +194,5 @@ test('通信・外部読み込みをするコードがない', () => {
   const all = ['index.html', 'style.css', 'app.js', 'analysis.js'].map(read).join('\n');
   assert.doesNotMatch(all, /https?:\/\/|\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|@import|\bimport\s*\(|url\(/);
   assert.match(read('index.html'), /connect-src 'none'/);
+  assert.match(read('index.html'), /script-src 'self' file:;/); // 配信元が追加する外部スクリプトも止める
 });
