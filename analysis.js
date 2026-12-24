@@ -1,5 +1,5 @@
 /*
- * 歌唱データチェック - 解析ロジック
+ * VOCALINK VOCAL CHECK - 解析ロジック
  * ブラウザでは window.VocalAnalysis、Node.js では require('./analysis.js') で使えます。
  * 画面（DOM）にも通信にも依存しません。
  */
@@ -368,7 +368,7 @@
   function toText(result) {
     const { info, checks, overall } = result;
     const lines = [
-      '【歌唱データチェック 結果】',
+      '【VOCALINK VOCAL CHECK 結果】',
       `総合判定：${overall.label}`,
       '',
       `ファイル名：${info.name}`,
@@ -396,7 +396,7 @@
   /** JSONに出力できる形へ変換する。-Infinity（完全な無音）は null になる */
   function toReport(result, now) {
     return {
-      tool: '歌唱データチェック（デモ版）',
+      tool: 'VOCALINK VOCAL CHECK（デモ版）',
       generatedAt: (now || new Date()).toISOString(),
       overall: result.overall,
       file: result.info,
