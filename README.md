@@ -1,6 +1,6 @@
 # VOCALINK VOCAL CHECK（デモ版）
 
-歌い手がMIX師へ歌唱データを送る前に、音割れ、音量不足、無音、ノイズなどをブラウザ上で自己チェックするツールです。公式サイト（official-site）とは独立したサイトで、https://check.vocalink-team.com/ で公開しています。
+歌い手がMIX師へ歌唱データを送る前に、音割れ、音量不足、無音、ノイズなどをブラウザ上で自己チェックするツールです。公式サイト（official-site）とは独立したサイトで、https://vocal-check.vocalink-team.com/ で公開しています。
 
 ## 使い方
 
@@ -40,14 +40,14 @@ node --test
 
 1. 公式サイトのSupabaseプロジェクトで Authentication → OAuth Apps を開き、連携先を追加する。
    - 名前: `VOCAL CHECK` / 種類: Confidential
-   - Redirect URI: `https://check.vocalink-team.com/auth/callback`
+   - Redirect URI: `https://vocal-check.vocalink-team.com/auth/callback`
 2. 表示された値を、サーバーの環境変数か `.env` に設定して起動する。リポジトリやチャットには書かない。
 
 | 環境変数 | 内容 |
 |---|---|
 | `VOCALINK_CLIENT_ID` / `VOCALINK_CLIENT_SECRET` | 必須。未設定の間は「準備中」の画面だけを出す |
 | `TRUST_PROXY` | 前段の中継サーバーの数。SiteGuardと同じ値にする。未設定ならログインの試行回数を制限しない |
-| `PUBLIC_URL` | 公開URL。省略すると `https://check.vocalink-team.com` |
+| `PUBLIC_URL` | 公開URL。省略すると `https://vocal-check.vocalink-team.com` |
 | `PORT` | 待ち受けるポート。省略すると `SERVER_PORT`、それもなければ3000 |
 
 `.env` を置く場合は、先に静的サイトの公開を止めてください。静的サイトのままだと、`.env` が外から読める可能性があります。

@@ -11,7 +11,7 @@ if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
 const env = (name) => process.env[name]?.trim() || '';
 
 const port = Number(env('PORT') || env('SERVER_PORT') || 3000), host = env('HOST') || '0.0.0.0';
-const publicUrl = new URL(env('PUBLIC_URL') || 'https://check.vocalink-team.com').origin;
+const publicUrl = new URL(env('PUBLIC_URL') || 'https://vocal-check.vocalink-team.com').origin;
 if (!publicUrl.startsWith('https:') && !['localhost', '127.0.0.1'].includes(new URL(publicUrl).hostname)) {
   console.error('PUBLIC_URLには、https://で始まるURLを設定してください。'); process.exit(1);
 }
