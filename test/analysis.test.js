@@ -192,8 +192,8 @@ test('波形データ：クリップした位置に印が付く', () => {
 
 test('通信・外部読み込みをするコードがない', () => {
   const read = (f) => fs.readFileSync(path.join(__dirname, '../app', f), 'utf8');
-  // 公式サイトとSiteGuardへの通常のリンクだけは許可する（押すまで通信しない）
-  const html = read('index.html').replace(/<a [^>]*href="https:\/\/(www|siteguard)\.vocalink-team\.com\/[^"]*"/g, '<a');
+  // 公式サイト、SiteGuard、BPM CHECKへの通常のリンクだけは許可する（押すまで通信しない）
+  const html = read('index.html').replace(/<a [^>]*href="https:\/\/(www|siteguard|bpm-check)\.vocalink-team\.com\/[^"]*"/g, '<a');
   const all = [html, ...['style.css', 'app.js', 'site.js', 'analysis.js'].map(read)].join('\n');
   assert.doesNotMatch(all, /https?:\/\/|\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|@import|\bimport\s*\(|url\(/);
   assert.match(read('index.html'), /connect-src 'none'/);
