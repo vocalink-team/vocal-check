@@ -199,3 +199,13 @@ test('通信・外部読み込みをするコードがない', () => {
   assert.match(read('index.html'), /connect-src 'none'/);
   assert.match(read('index.html'), /script-src 'self' file:;/); // 配信元が追加する外部スクリプトも止める
 });
+
+// サーバーがCSSとJSを7日間ブラウザーに保存させるため、中身が変わったらURLの目印も変える
+test('公開用：CSSとJSの ?v= が中身と一致している', () => {
+  const { createHash } = require('node:crypto');
+  const page = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  for (const name of ['style.css', 'analysis.js', 'app.js', 'site.js']) {
+    const hash = createHash('sha256').update(fs.readFileSync(path.join(__dirname, name))).digest('hex').slice(0, 10);
+    assert.ok(page.includes(`"${name}?v=${hash}"`), `index.html を ${name}?v=${hash} に更新してください`);
+  }
+});
