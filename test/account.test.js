@@ -149,3 +149,12 @@ test('大きすぎる送信を受け取らない', async (t) => {
   const s = await start(t), c = s.client(); await c.register();
   assert.equal((await c('/account/delete', { form: { confirm: 'x'.repeat(30000) } })).status, 413);
 });
+
+test('ADMIN_IDSは、引用符や全角文字が混ざっていても読み、合わないときはログで分かる', async (t) => {
+  const { parseIds, adminStatus } = require('../server/db.js'), id = '7f3a2c10-55aa-4a11-9d0e-1234567890ab';
+  for (const v of [id, `"${id}"`, ` ${id.toUpperCase()} `, `「${id}」`, `x、${id}`, id.replaceAll('1', '１')]) assert.ok(parseIds(v).has(id), v);
+  assert.equal(parseIds('').size, 0); assert.equal(parseIds(undefined).size, 0);
+  const s = await start(t); await s.client().register(id);
+  assert.match(adminStatus(s.db, parseIds('')), /未設定/); assert.match(adminStatus(s.db, parseIds('zzz')), /一致していません/);
+  assert.match(adminStatus(s.db, parseIds(id)), /1人と一致/); assert.ok(!adminStatus(s.db, parseIds(id)).includes(id));
+});

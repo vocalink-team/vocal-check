@@ -72,4 +72,13 @@ function register(db, vocalinkId, inviteId, always = false, now = Date.now()) {
   } catch (e) { db.exec('ROLLBACK'); throw e; }
 }
 
-module.exports = { openDb, cleanup, createSession, sessionUser, endSession, endOthers, isOpen, setOpen, createInvite, findInvite, listInvites, register, INVITE_USES, INVITE_DAYS, INVITE_MAX, SESSION_MS, DAY };
+// ---- 管理者の設定(ADMIN_IDS)。SiteGuardと同じ読み方で、引用符、全角文字、大文字が混ざっていても読む ----
+const parseIds = (s) => new Set(String(s ?? '').normalize('NFKC').split(/[\s,、"'「」<>]+/).filter(Boolean).map((x) => x.toLowerCase()));
+/** 設定の間違いをログから見分けるための説明。利用者番号は出さない */
+function adminStatus(db, admins) {
+  if (!admins.size) return 'ADMIN_IDSが未設定のため、管理者画面は使えません';
+  const n = db.prepare('SELECT vocalink_id FROM users').all().filter((u) => admins.has(u.vocalink_id)).length;
+  return `ADMIN_IDSに${admins.size}件の番号があり、${n ? `登録済みの利用者${n}人と一致しています` : '登録済みの利用者とは一致していません。設定ページの利用者番号と見比べてください'}`;
+}
+
+module.exports = { parseIds, adminStatus, openDb, cleanup, createSession, sessionUser, endSession, endOthers, isOpen, setOpen, createInvite, findInvite, listInvites, register, INVITE_USES, INVITE_DAYS, INVITE_MAX, SESSION_MS, DAY };
