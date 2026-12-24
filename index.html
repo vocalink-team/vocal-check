@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 通信をブラウザ側でも禁止する -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; img-src data:; media-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<title>歌唱データチェック（デモ版）｜VOCALINK-TEAM</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="analysis.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">本文へ移動</a>
+
+<header class="top wrap">
+  <p class="brand">VOCALINK-TEAM</p>
+  <p class="demo-tag">デモ版</p>
+</header>
+
+<main id="main" class="wrap">
+  <section class="intro">
+    <h1>歌唱データチェック</h1>
+    <p>MIX師へ送る前に、録音の音割れ、音量不足、無音、ノイズを確認できます。</p>
+  </section>
+
+  <noscript><p class="error">このツールを使うには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
+
+  <section id="drop" class="drop" role="group" aria-labelledby="drop-title" aria-describedby="drop-formats drop-privacy">
+    <h2 id="drop-title">ここに音声ファイルをドロップ</h2>
+    <button type="button" id="pick" class="btn btn-main" aria-describedby="drop-formats">ファイルを選ぶ</button>
+    <input type="file" id="file" hidden accept=".wav,.mp3,.m4a,.ogg,.flac,audio/wav,audio/mpeg,audio/mp4,audio/ogg,audio/flac">
+    <p id="drop-formats" class="formats">WAV / MP3 / M4A / OGG / FLAC（300MBまで）</p>
+    <p id="drop-privacy" class="privacy"><strong>音声ファイルはサーバーへ送信されません。</strong>解析はすべて、お使いのブラウザの中だけで行います。</p>
+  </section>
+
+  <section class="samples" aria-labelledby="samples-title">
+    <h2 id="samples-title">サンプルで試す</h2>
+    <p>音声ファイルがなくても、合成音声で結果の見え方を確認できます。</p>
+    <div class="sample-buttons">
+      <button type="button" class="btn" data-sample="normal">正常な録音</button>
+      <button type="button" class="btn" data-sample="clipped">音割れしている録音</button>
+      <button type="button" class="btn" data-sample="noisy">ノイズと無音が多い録音</button>
+    </div>
+  </section>
+
+  <p id="status" class="status" role="status"></p>
+  <div id="error" class="error" role="alert" hidden></div>
+
+  <div id="result" hidden>
+    <section id="verdict" class="verdict" aria-labelledby="verdict-title">
+      <h2 id="verdict-title" tabindex="-1"><span class="verdict-label">総合判定</span> <span id="verdict-text" class="verdict-text"></span></h2>
+      <div class="verdict-body">
+        <p id="verdict-summary"></p>
+        <p id="verdict-counts" class="counts"></p>
+      </div>
+    </section>
+    <p class="disclaimer">判定は目安です。MIX師や依頼先の指定がある場合はそちらを優先してください。</p>
+
+    <section aria-labelledby="wave-title">
+      <h2 id="wave-title">波形</h2>
+      <canvas id="wave" role="img"></canvas>
+      <p class="wave-axis" aria-hidden="true"><span>0:00.0</span><span id="wave-end"></span></p>
+      <p id="wave-note"></p>
+    </section>
+
+    <section aria-labelledby="checks-title">
+      <h2 id="checks-title">項目ごとの結果</h2>
+      <ul id="checks" class="checks"></ul>
+    </section>
+
+    <section aria-labelledby="info-title">
+      <h2 id="info-title">ファイル情報</h2>
+      <dl id="info" class="info"></dl>
+    </section>
+
+    <section aria-labelledby="export-title">
+      <h2 id="export-title">結果を保存</h2>
+      <div class="export-buttons">
+        <button type="button" id="copy" class="btn btn-main">結果をコピー</button>
+        <button type="button" id="download" class="btn">JSONをダウンロード</button>
+      </div>
+      <p id="export-status" class="status" role="status"></p>
+      <div id="copy-manual" hidden>
+        <label for="copy-text">自動でコピーできませんでした。次の文章を選択してコピーしてください。</label>
+        <textarea id="copy-text" rows="10" readonly></textarea>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="wrap">
+  <p>VOCALINK-TEAM 歌唱データチェック（デモ版）。音程やリズムなど、歌の上手さは判定しません。</p>
+</footer>
+</body>
+</html>
