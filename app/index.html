@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- 通信をブラウザ側でも禁止する -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' file:; connect-src 'none'; img-src data:; media-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self'; connect-src 'none'; img-src data:; media-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; form-action 'self'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <title>歌唱データチェック（デモ版）｜VOCALINK VOCAL CHECK</title>
 <meta name="description" content="MIX師へ送る前に、録音の音割れ、音量不足、無音、ノイズをブラウザだけで確認できます。">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=4dafa1502b">
-<script src="analysis.js?v=8215f2794c" defer></script>
-<script src="app.js?v=0f11890855" defer></script>
-<script src="site.js?v=4ebd0d3ede" defer></script>
+<link rel="stylesheet" href="style.css">
+<script src="analysis.js" defer></script>
+<script src="app.js" defer></script>
+<script src="site.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">本文へ移動</a>
@@ -26,16 +26,17 @@
 
 <header class="site-header">
   <div class="wrap nav">
-    <a class="brand" href="./" aria-label="VOCALINK VOCAL CHECK トップへ"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="#2457d6" stroke-width="1.5"/><path d="M11 13l6 14 6-14" fill="none" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 13v14h5" fill="none" stroke="#2457d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b><span>VOCALINK</span> VOCAL CHECK</b></a>
+    <a class="brand" href="/" aria-label="VOCALINK VOCAL CHECK トップへ"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="#2457d6" stroke-width="1.5"/><path d="M11 13l6 14 6-14" fill="none" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 13v14h5" fill="none" stroke="#2457d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b><span>VOCALINK</span> VOCAL CHECK</b></a>
     <nav aria-label="メニュー">
       <details class="site-switch">
         <summary><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM10 10h4v4h-4z" fill="currentColor"/></svg><span>サービスサイト</span></summary>
         <ul>
           <li><a href="https://www.vocalink-team.com/">VOCALINK-TEAM<small>公式サイト</small></a></li>
           <li><a href="https://siteguard.vocalink-team.com/">SiteGuard<small>Webサイトの診断</small></a></li>
-          <li><a href="./" aria-current="true">VOCAL CHECK<small>歌唱データの確認</small></a></li>
+          <li><a href="/" aria-current="true">VOCAL CHECK<small>歌唱データの確認</small></a></li>
         </ul>
       </details>
+      <!-- account -->
     </nav>
   </div>
 </header>
@@ -118,7 +119,7 @@
   <div class="wrap">
     <div class="footer-grid">
       <div>
-        <a class="brand" href="./" aria-label="VOCALINK VOCAL CHECK トップへ"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="#2457d6" stroke-width="1.5"/><path d="M11 13l6 14 6-14" fill="none" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 13v14h5" fill="none" stroke="#2457d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b><span>VOCALINK</span> VOCAL CHECK</b></a>
+        <a class="brand" href="/" aria-label="VOCALINK VOCAL CHECK トップへ"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="#2457d6" stroke-width="1.5"/><path d="M11 13l6 14 6-14" fill="none" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 13v14h5" fill="none" stroke="#2457d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b><span>VOCALINK</span> VOCAL CHECK</b></a>
         <p class="footer-note">運営：VOCALINK-TEAM</p>
         <p class="footer-note">このツールはデモ版です。音程やリズムなど、歌の上手さは判定しません。</p>
       </div>
